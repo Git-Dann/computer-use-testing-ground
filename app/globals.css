@@ -296,3 +296,15 @@ body.brk-images-broken img { content: url(/__broken__.png); }
 .pager .pg { background: none; border: 0; color: var(--navy-2); cursor: pointer; padding: 2px 5px; font: inherit; }
 .pager .pg:hover { text-decoration: underline; }
 .pager .cur { padding: 2px 5px; font-weight: 700; }
+
+/* Consistent select chevron (native arrows render cramped in some browsers) */
+select:not([multiple]) {
+  -webkit-appearance: none; appearance: none;
+  padding-right: 28px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%2314304f' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 9px center; background-size: 12px 8px;
+}
+select:not([multiple]):disabled {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%239aa3ad' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+select::-ms-expand { display: none; }

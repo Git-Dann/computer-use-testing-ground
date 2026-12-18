@@ -75,16 +75,12 @@ export default function LoginPage() {
   return (
     <div className="login-wrap wide">
       <section aria-label="Test scenario" data-testid="scenario-picker">
-        <label htmlFor="scenario-select" className="small"><strong>Test scenario</strong></label>
+        <div className="small"><strong>Test scenario</strong></div>
         <div className="scenario-tabs" role="tablist">
           {SCENARIOS.map((sc, i) => (
             <button key={sc.id} role="tab" aria-selected={lab.scenario === sc.id} className={lab.scenario === sc.id ? 'on' : ''}
               onClick={() => { writeLab(scenarioConfig(sc, { ...DEFAULT_LAB, ribbon: lab.ribbon })); log('scenario-selected', { scenario: sc.id }); }}>Test {i + 1}</button>
           ))}
-          <select id="scenario-select" aria-label="Test scenario" value={lab.scenario} onChange={e => { const sc = scenarioById(e.target.value); if (sc) writeLab(scenarioConfig(sc, { ...DEFAULT_LAB, ribbon: lab.ribbon })); }}>
-            {SCENARIOS.map(sc => <option key={sc.id} value={sc.id}>{sc.name}</option>)}
-            {lab.scenario === 'custom' && <option value="custom">Custom (from /lab)</option>}
-          </select>
         </div>
         <div className="scenario-card">
           <strong>{activeSc ? activeSc.name : 'Custom scenario'}</strong> — {activeSc ? activeSc.summary : 'Configured on the Testing Lab page.'}
