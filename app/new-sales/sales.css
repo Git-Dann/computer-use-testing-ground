@@ -1,0 +1,16 @@
+.sales-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; padding: 20px 16px; }
+.sales-tile { display: flex; flex-direction: column; gap: 8px; align-items: center; text-align: center; text-decoration: none; color: var(--muted); font-weight: 600; padding: 14px 8px; border-radius: 10px; }
+.sales-tile:hover { background: #fff; color: var(--navy); box-shadow: 0 2px 10px rgba(0,0,0,.08); }
+.cfg-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; }
+.price-table { width: 100%; border-collapse: collapse; }
+.price-table td { padding: 4px 0; border-bottom: 1px dotted #ccd; }
+.price-table tr.total td { font-weight: 700; border-top: 2px solid var(--navy); border-bottom: 0; }
+.week-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.week { border: 1px solid var(--line); border-radius: 4px; padding: 6px; background: #fff; font-size: 12px; cursor: pointer; text-align: left; font: inherit; font-size: 12px; }
+.week.full, .week.closed { background: #f1f1f1; color: #999; cursor: not-allowed; text-decoration: line-through; }
+.week.sel { outline: 2px solid var(--amber); background: #fff8e8; }
+.bar { height: 18px; background: #e4e9ef; border-radius: 3px; position: relative; overflow: hidden; }
+.bar > span { position: absolute; left: 0; top: 0; bottom: 0; background: var(--navy-2); }
+.bar > span.over { background: var(--bad); }
+.filters { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; padding: 8px 0 12px; }
+.countdown { font-variant-numeric: tabular-nums; color: var(--warn); font-weight: 700; }

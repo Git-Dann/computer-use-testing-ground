@@ -253,3 +253,46 @@ body.show-testids [data-testid] { outline: 1px dashed #e040fb; }
   .tiles { grid-template-columns: repeat(3, 1fr); }
   .bottom-panels { grid-template-columns: 1fr; }
 }
+
+/* ---------- Test-scenario ribbon & breakages ---------- */
+.ribbon { background: #2b2b2b; color: #ffd36b; font-size: 12px; padding: 4px 12px; display: flex; gap: 8px; align-items: center; }
+.ribbon a { color: #fff; margin-left: auto; }
+.scenario-tabs { display: flex; flex-wrap: wrap; gap: 4px; margin: 10px 0 6px; }
+.scenario-tabs button { padding: 6px 10px; border: 1px solid var(--line); background: #f1f4f7; border-radius: 4px; cursor: pointer; font: inherit; font-size: 12px; color: var(--navy); }
+.scenario-tabs button.on { background: var(--navy); color: #fff; border-color: var(--navy); }
+.scenario-card { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; font-size: 13px; }
+.login-wrap.wide { max-width: 760px; }
+
+.brk-shift { background: #fde68a; border: 1px solid #d4a017; padding: 22px 14px; margin-bottom: 8px; font-weight: 600; }
+.brk-promo { position: fixed; left: 0; right: 0; bottom: 0; height: 74px; background: #c2185b; color: #fff; display: flex; align-items: center; justify-content: center; gap: 16px; z-index: 89; font-size: 18px; font-weight: 700; }
+body.brk-overlap .chat { left: auto; right: 30%; bottom: 60px; transform: scale(1.8); transform-origin: bottom right; }
+body.brk-overlap .chat-pop span { padding: 20px 40px; }
+
+body.brk-css-broken .main-tabs { display: block; border: 0; }
+body.brk-css-broken .main-tab { display: block; background: none; color: blue; text-align: left; padding: 2px; text-decoration: underline; border-radius: 0; }
+body.brk-css-broken .panel-h, body.brk-css-broken .link-panel h2, body.brk-css-broken .dark-panel { background: none !important; color: inherit; }
+body.brk-css-broken .dark-panel, body.brk-css-broken .dark-panel a { color: #000; }
+body.brk-css-broken .bottom-panels { display: block; }
+body.brk-css-broken .btn { background: none; border: 0; text-decoration: underline; color: #00e; padding: 0 3px; }
+body.brk-css-broken .subnav { display: block; background: none; }
+body.brk-css-broken a.subnav-item, body.brk-css-broken .subnav-item > button { color: #00e; text-align: left; padding: 2px; }
+body.brk-css-broken .tiles { display: block; }
+body.brk-css-broken .section-badge { width: 20px !important; height: 20px !important; }
+body.brk-css-broken .main-frame { border: 0; background: none; }
+body.brk-css-broken .brand-name { font-family: "Times New Roman"; font-size: 16px; letter-spacing: 0; }
+body.brk-css-broken table.grid th { background: none; border: 0; }
+
+body.brk-tiny-targets .btn, body.brk-tiny-targets button { font-size: 9px !important; padding: 0 2px !important; min-height: 0; }
+body.brk-tiny-targets a { font-size: 10px; }
+body.brk-tiny-targets input[type=checkbox], body.brk-tiny-targets input[type=radio] { width: 8px; height: 8px; }
+
+body.brk-hidden-labels .field > label, body.brk-hidden-labels label[for] { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+body.brk-overflow .page { width: 1700px; }
+body.brk-overflow .main-frame { padding-left: 520px; }
+
+body.brk-images-broken img { content: url(/__broken__.png); }
+.pager { display: flex; gap: 2px; align-items: center; flex-wrap: wrap; font-size: 13px; }
+.pager .pg { background: none; border: 0; color: var(--navy-2); cursor: pointer; padding: 2px 5px; font: inherit; }
+.pager .pg:hover { text-decoration: underline; }
+.pager .cur { padding: 2px 5px; font-weight: 700; }

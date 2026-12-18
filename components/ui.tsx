@@ -141,7 +141,14 @@ export function StatusPill({ status }: { status: string }) {
   return <span className={`pill pill-${cls}`}>{status}</span>;
 }
 
-export function Pager({ page, pages, onPage, maxShown = 16 }: { page: number; pages: number; onPage: (p: number) => void; maxShown?: number }) {
+export function Pager({ page, pages, onPage: rawOnPage, maxShown = 16 }: { page: number; pages: number; onPage: (p: number) => void; maxShown?: number }) {
+  const { lab } = useStore();
+  // 'pager-off-by-one' break: the first click on a page number lands one page early.
+  const missed = useRef(false);
+  const onPage = (p: number) => {
+    if (lab.breaks.includes('pager-off-by-one') && !missed.current && p > 1) { missed.current = true; rawOnPage(p - 1); return; }
+    rawOnPage(p);
+  };
   if (pages <= 1) return <div className="pager"><span>Page:</span> <span className="cur">1</span></div>;
   // Window of up to `maxShown` numbers, then an ellipsis link that jumps forward.
   const start = Math.max(1, Math.min(page - Math.floor(maxShown / 2), pages - maxShown + 1));

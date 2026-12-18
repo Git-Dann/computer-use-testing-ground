@@ -1,0 +1,21 @@
+.tech-filters { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: flex-end; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 12px; margin-bottom: 10px; }
+.tech-filters .field select, .tech-filters .field input { min-width: 120px; }
+tr.unread td:first-child { border-left: 3px solid var(--amber); }
+tr.unread td a { font-weight: 700; }
+.bp-wrap { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); background: #123a63; cursor: grab; height: 420px; user-select: none; }
+.bp-wrap.dragging { cursor: grabbing; }
+.bp-inner { transform-origin: 0 0; }
+.bp-tools { display: flex; gap: 6px; align-items: center; margin: 8px 0; flex-wrap: wrap; }
+.bp-layout { display: grid; grid-template-columns: 1fr 260px; gap: 12px; }
+.bp-side { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 12px; }
+.bp-compare { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.video-player { background: #0d1b2a; color: #fff; border-radius: var(--radius); aspect-ratio: 16/9; display: flex; flex-direction: column; justify-content: flex-end; position: relative; overflow: hidden; }
+.video-player .frame { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 18px; opacity: .8; }
+.video-player .cc { position: absolute; bottom: 52px; left: 0; right: 0; text-align: center; }
+.video-player .cc span { background: rgba(0,0,0,.7); padding: 2px 8px; }
+.video-ctrl { display: flex; gap: 8px; align-items: center; padding: 8px; background: rgba(0,0,0,.5); position: relative; z-index: 1; }
+.video-ctrl input[type=range] { flex: 1; }
+.video-list { list-style: none; padding: 0; margin: 0; }
+.video-list li button { width: 100%; text-align: left; background: #fff; border: 1px solid var(--line); border-radius: 4px; padding: 8px; margin-bottom: 6px; cursor: pointer; font: inherit; }
+.video-list li button.on { border-color: var(--navy); box-shadow: inset 3px 0 0 var(--amber); }
+@media print { .site-header, .main-tabs, .subnav, .bottom-panels, .site-footer, .chat, .cookie, .no-print { display: none !important; } }

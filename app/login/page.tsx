@@ -4,12 +4,14 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useStore } from '@/lib/store';
 import { USERS, userByName } from '@/lib/data/users';
-import { simulate } from '@/lib/lab';
+import { simulate, writeLab, DEFAULT_LAB } from '@/lib/lab';
+import { SCENARIOS, scenarioById, scenarioConfig, BREAKS } from '@/lib/scenarios';
 import { BrandMark } from '@/components/Icons';
 import { Field, Notice, Spinner } from '@/components/ui';
 
 export default function LoginPage() {
-  const { setState, log, getCol, setCol, state } = useStore();
+  const { setState, log, getCol, setCol, state, lab } = useStore();
+  const activeSc = scenarioById(lab.scenario);
   const router = useRouter();
   const [u, setU] = useState('');
   const [p, setP] = useState('');
@@ -71,8 +73,26 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="login-wrap">
-      <div className="login-card">
+    <div className="login-wrap wide">
+      <section aria-label="Test scenario" data-testid="scenario-picker">
+        <label htmlFor="scenario-select" className="small"><strong>Test scenario</strong></label>
+        <div className="scenario-tabs" role="tablist">
+          {SCENARIOS.map((sc, i) => (
+            <button key={sc.id} role="tab" aria-selected={lab.scenario === sc.id} className={lab.scenario === sc.id ? 'on' : ''}
+              onClick={() => { writeLab(scenarioConfig(sc, { ...DEFAULT_LAB, ribbon: lab.ribbon })); log('scenario-selected', { scenario: sc.id }); }}>Test {i + 1}</button>
+          ))}
+          <select id="scenario-select" aria-label="Test scenario" value={lab.scenario} onChange={e => { const sc = scenarioById(e.target.value); if (sc) writeLab(scenarioConfig(sc, { ...DEFAULT_LAB, ribbon: lab.ribbon })); }}>
+            {SCENARIOS.map(sc => <option key={sc.id} value={sc.id}>{sc.name}</option>)}
+            {lab.scenario === 'custom' && <option value="custom">Custom (from /lab)</option>}
+          </select>
+        </div>
+        <div className="scenario-card">
+          <strong>{activeSc ? activeSc.name : 'Custom scenario'}</strong> — {activeSc ? activeSc.summary : 'Configured on the Testing Lab page.'}
+          {lab.breaks.length > 0 && <ul className="small" style={{ margin: '6px 0 0' }}>{lab.breaks.map(b => <li key={b}><code>{b}</code>: {BREAKS.find(x => x.id === b)?.desc}</li>)}</ul>}
+          <div className="small muted" style={{ marginTop: 6 }}>Also selectable by URL: <code>/login?test=3</code>. Fine-grained controls: <Link href="/lab">/lab</Link></div>
+        </div>
+      </section>
+      <div className="login-card" style={{ marginTop: 14 }}>
         <Link href="/login" className="brand-link"><BrandMark /><span className="brand-text"><span className="brand-name">WAYMARK</span><span className="brand-sub">Dealer Hub</span></span></Link>
         <h1>Dealer sign in</h1>
         {msg && <Notice kind="info">{msg}</Notice>}

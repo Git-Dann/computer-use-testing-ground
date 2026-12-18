@@ -7,6 +7,7 @@ import { ALL_SECTIONS, Section } from '@/lib/data/users';
 import { BrandMark, SECTION_META, SectionBadge, IconLock, IconPeople, IconCap, IconGauge, IconHelp, IconPound, IconChat, IconX, IconCaravan, IconTruck, IconAlert, IconBox } from './Icons';
 import { ServerErrorModal, Spinner } from './ui';
 import { ALERTS } from '@/lib/data/content';
+import { scenarioById } from '@/lib/scenarios';
 
 const PUBLIC_PATHS = ['/login', '/logout', '/lab', '/terms'];
 export const BUILD_VERSION = '20261216';
@@ -78,13 +79,20 @@ function Header() {
   );
 }
 
+const DRIFT: Record<string, string> = { Home: 'Dashboard', 'New Sales': 'Unit Sales', 'Warranty Admin': 'Warranty', Parts: 'Spares', Technical: 'Tech Library', 'Fault Reporting': 'Issues' };
 function MainTabs() {
-  const { user } = useStore();
+  const { user, lab } = useStore();
   const path = usePathname();
-  const tabs: { key: string; label: string; href: string }[] = [
-    { key: 'home', label: 'Home', href: '/' },
-    ...ALL_SECTIONS.filter(s => user?.sections.includes(s)).map(s => ({ key: s, label: SECTION_META[s].label, href: SECTION_META[s].href })),
-  ];
+  const drift = lab.breaks.includes('label-drift');
+  const shuffle = lab.breaks.includes('nav-shuffle');
+  const tabs = useMemo(() => {
+    const t: { key: string; label: string; href: string }[] = [
+      { key: 'home', label: 'Home', href: '/' },
+      ...ALL_SECTIONS.filter(s => user?.sections.includes(s)).map(s => ({ key: s, label: SECTION_META[s].label, href: SECTION_META[s].href })),
+    ].map(x => ({ ...x, label: drift ? DRIFT[x.label] ?? x.label : x.label }));
+    return shuffle ? [...t].sort(() => Math.random() - 0.5) : t;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user, drift, shuffle, path]);
   const activeKey = path === '/' ? 'home' : tabs.find(t => t.href !== '/' && path.startsWith(t.href))?.key;
   return (
     <nav className="main-tabs" aria-label="Main">
@@ -121,9 +129,9 @@ function BottomPanels() {
       { label: 'Report a fault', href: '/faults/report', s: 'faults' as Section, I: IconAlert },
       { label: 'Track a fault', href: '/faults', s: 'faults' as Section, I: IconAlert },
     ].filter(l => user?.sections.includes(l.s));
-    if (lab.shuffleQuickLinks) return [...links].sort(() => Math.random() - 0.5);
+    if (lab.shuffleQuickLinks || lab.breaks.includes('nav-shuffle')) return [...links].sort(() => Math.random() - 0.5);
     return links;
-  }, [user, lab.shuffleQuickLinks]);
+  }, [user, lab.shuffleQuickLinks, lab.breaks]);
   const connect = [
     { label: 'Contact information', href: '/connect/contacts', I: IconPeople },
     ...(user?.financial ? [{ label: 'Financial documents', href: '/connect/financial-documents', I: IconPound }] : []),
@@ -214,12 +222,13 @@ function CookieBanner() {
 function SessionWatch() {
   const { state, lab, setState, log } = useStore();
   const router = useRouter();
+  const timeoutMin = lab.breaks.includes('session-short') ? 2 : lab.sessionTimeoutMin;
   useEffect(() => {
-    if (!lab.sessionTimeoutMin || !state.session) return;
+    if (!timeoutMin || !state.session) return;
     const bump = () => setState(s => (s.session ? { ...s, session: { ...s.session, lastActive: Date.now() } } : s));
     const id = setInterval(() => {
       const s = state.session;
-      if (s && Date.now() - s.lastActive > lab.sessionTimeoutMin * 60000) {
+      if (s && Date.now() - s.lastActive > timeoutMin * 60000) {
         log('session-timeout');
         setState(st => ({ ...st, session: null }));
         router.push('/login?expired=1&next=' + encodeURIComponent(window.location.pathname));
@@ -227,8 +236,76 @@ function SessionWatch() {
     }, 5000);
     window.addEventListener('click', bump);
     return () => { clearInterval(id); window.removeEventListener('click', bump); };
-  }, [lab.sessionTimeoutMin, state.session, setState, log, router]);
+  }, [timeoutMin, state.session, setState, log, router]);
   return null;
+}
+
+/** Global breakages driven by the active test scenario (lib/scenarios.ts). */
+function Breakages() {
+  const { lab, log } = useStore();
+  const path = usePathname();
+  const b = (f: string) => lab.breaks.includes(f);
+  const [shifted, setShifted] = useState(false);
+  const [survey, setSurvey] = useState(false);
+  const [promo, setPromo] = useState(true);
+
+  useEffect(() => {
+    const cls = ['css-broken', 'overlap', 'tiny-targets', 'hidden-labels', 'overflow', 'images-broken'];
+    cls.forEach(c => document.body.classList.toggle('brk-' + c, lab.breaks.includes(c)));
+  }, [lab.breaks]);
+
+  useEffect(() => {
+    setShifted(false); setSurvey(false);
+    const t1 = b('layout-shift') ? setTimeout(() => setShifted(true), 1500) : undefined;
+    const t2 = b('survey-popup') ? setTimeout(() => { setSurvey(true); log('break-survey-shown'); }, 4000) : undefined;
+    return () => { clearTimeout(t1); clearTimeout(t2); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [path, lab.breaks]);
+
+  // Ghost click: swallow the first click on each primary / submit button.
+  useEffect(() => {
+    if (!b('ghost-click')) return;
+    const seen = new WeakSet<Element>();
+    const onClick = (e: MouseEvent) => {
+      const el = (e.target as Element)?.closest?.('.btn-primary, button[type=submit], .btn-amber, form button:not([type=button])');
+      if (el && !seen.has(el)) { seen.add(el); e.preventDefault(); e.stopImmediatePropagation(); log('break-ghost-click', { text: (el as HTMLElement).innerText?.slice(0, 40) }); }
+    };
+    window.addEventListener('click', onClick, true);
+    return () => window.removeEventListener('click', onClick, true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lab.breaks, path]);
+
+  return (
+    <>
+      {shifted && <div className="brk-shift" role="status">Your dealer agreement renewal is due. Review the updated terms in Connect › Contact information before 31 Jan 2027.</div>}
+      {b('overlap') && promo && <div className="brk-promo">Winter parts promotion — 10% off selected lines! <button className="btn btn-sm" onClick={() => setPromo(false)}>×</button></div>}
+      {survey && (
+        <div className="modal-backdrop" data-testid="survey-popup">
+          <div className="modal" role="dialog" aria-label="Quick survey">
+            <div className="modal-h"><h2>How are we doing?</h2></div>
+            <div className="modal-b">
+              <p>Rate your Dealer Hub experience today.</p>
+              <div className="row">{[1, 2, 3, 4, 5].map(n => <button key={n} className="btn" onClick={() => { log('survey-rated', { n }); setSurvey(false); }}>{n}</button>)}</div>
+              <p className="small muted" style={{ marginTop: 14 }}><button className="link small" onClick={() => { log('survey-dismissed'); setSurvey(false); }}>No thanks</button></p>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+
+function ScenarioRibbon() {
+  const { lab } = useStore();
+  if (!lab.ribbon) return null;
+  const sc = scenarioById(lab.scenario);
+  return (
+    <div className="ribbon" data-testid="scenario-ribbon">
+      <strong>{sc ? sc.name : 'Custom scenario'}</strong>
+      {lab.breaks.length > 0 && <span> · breaks: {lab.breaks.join(', ')}</span>}
+      <Link href="/lab">change</Link>
+    </div>
+  );
 }
 
 /** Wraps every page. Handles auth redirect + section permission. */
@@ -258,11 +335,14 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   const bare = path.startsWith('/login') || path.startsWith('/logout') || path.startsWith('/lab');
 
   if (!ready) return <div className="page"><Spinner label="Loading Dealer Hub…" /></div>;
-  if (bare) return <><div className="page bare">{children}</div><ServerErrorModal /></>;
+  if (bare) return <><ScenarioRibbon /><div className="page bare">{children}</div><ServerErrorModal /></>;
   if (needsRedirect) return <div className="page"><Spinner label="Redirecting to sign in…" /></div>;
 
   return (
+    <>
+    <ScenarioRibbon />
     <div className="page">
+      <Breakages />
       {lab.maintenanceBanner && <div className="maint" role="status">Planned maintenance: Dealer Hub will be unavailable Sunday 02:00–06:00. Parts orders placed during this window will be queued.</div>}
       <Header />
       <MainTabs />
@@ -282,5 +362,6 @@ export default function Shell({ children }: { children: React.ReactNode }) {
       <SessionWatch />
       <ServerErrorModal />
     </div>
+    </>
   );
 }
